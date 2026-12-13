@@ -189,13 +189,12 @@ function drawEightStar(
 
 function drawTile(ctx: CanvasRenderingContext2D, id: string, size: number): void {
   const zone = zoneOf(id);
-  const variant = hashStr(id) % 4;
-  const stone = zone === 'abyss' ? '#1b2428' : zone === 'jungle' ? '#3e4a32' : '#c4a074';
-  const stoneDark = zone === 'abyss' ? '#101618' : zone === 'jungle' ? '#2a3324' : '#8d6244';
-  const inlay = zone === 'abyss' ? TURQUOISE : zone === 'jungle' ? '#d7e27a' : TERRACOTTA;
-  const line = zone === 'abyss' ? '#2ec4b6' : zone === 'jungle' ? '#e8c27a' : '#6b3a28';
+  const h = hashStr(id + ':wear');
+  const stone = zone === 'abyss' ? '#1a2226' : zone === 'jungle' ? '#2c3428' : '#6e5340';
+  const stoneDark = zone === 'abyss' ? '#101416' : zone === 'jungle' ? '#1c241c' : '#4a3428';
+  const line = zone === 'abyss' ? 'rgba(46,196,182,0.16)' : zone === 'jungle' ? 'rgba(232,194,122,0.14)' : 'rgba(42,26,18,0.28)';
 
-  const g = ctx.createLinearGradient(0, 0, size, size);
+  const g = ctx.createRadialGradient(size * 0.35, size * 0.3, size * 0.05, size * 0.5, size * 0.55, size * 0.75);
   g.addColorStop(0, stone);
   g.addColorStop(1, stoneDark);
   ctx.fillStyle = g;
@@ -203,60 +202,50 @@ function drawTile(ctx: CanvasRenderingContext2D, id: string, size: number): void
 
   ctx.save();
   ctx.strokeStyle = line;
-  ctx.globalAlpha = zone === 'abyss' ? 0.55 : 0.4;
-  ctx.lineWidth = Math.max(2, size * 0.012);
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = Math.max(1.5, size * 0.008);
   ctx.beginPath();
-  ctx.moveTo(0, size / 2);
-  ctx.lineTo(size, size / 2);
-  ctx.moveTo(size / 2, 0);
-  ctx.lineTo(size / 2, size);
-  ctx.moveTo(0, 0);
-  ctx.lineTo(size, size);
-  ctx.moveTo(size, 0);
-  ctx.lineTo(0, size);
+  ctx.moveTo(0, size * 0.5);
+  ctx.lineTo(size, size * 0.5);
+  ctx.moveTo(size * 0.5, 0);
+  ctx.lineTo(size * 0.5, size);
   ctx.stroke();
   ctx.restore();
 
-  const corners: Array<[number, number]> = [
-    [0, 0],
-    [size, 0],
-    [0, size],
-    [size, size],
-  ];
-  for (const [x, y] of corners) {
-    drawEightStar(ctx, x, y, size * 0.2, inlay, INK, Math.max(1.5, size * 0.01));
-  }
-  starPath(ctx, size / 2, 0, 4, size * 0.08, size * 0.035, 0);
-  fillStroke(ctx, GOLD, INK, 1.2);
-  starPath(ctx, size / 2, size, 4, size * 0.08, size * 0.035, 0);
-  fillStroke(ctx, GOLD, INK, 1.2);
-  starPath(ctx, 0, size / 2, 4, size * 0.08, size * 0.035, Math.PI / 2);
-  fillStroke(ctx, GOLD, INK, 1.2);
-  starPath(ctx, size, size / 2, 4, size * 0.08, size * 0.035, Math.PI / 2);
-  fillStroke(ctx, GOLD, INK, 1.2);
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.strokeStyle = zone === 'abyss' ? '#2ec4b6' : '#c4a074';
+  ctx.lineWidth = Math.max(1.25, size * 0.006);
+  hexagramPath(ctx, size * 0.5, size * 0.5, size * 0.28);
+  ctx.stroke();
+  ctx.restore();
 
-  const med = size * 0.22;
-  if (variant === 0) {
-    drawSunDisk(ctx, size / 2, size / 2, med * 0.72, 12, zone === 'abyss' ? '#12343a' : '#e7c48a', MOLTEN);
-  } else if (variant === 1) {
-    hexagramPath(ctx, size / 2, size / 2, med);
-    fillStroke(ctx, inlay, INK, Math.max(2, size * 0.012));
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20,12,8,0.55)';
+  ctx.lineWidth = Math.max(1.2, size * 0.007);
+  ctx.lineCap = 'round';
+  const cracks = 3 + (h % 3);
+  for (let i = 0; i < cracks; i++) {
+    const sx = ((h >>> (i * 3)) % 1000) / 1000;
+    const sy = ((h >>> (i * 5 + 2)) % 1000) / 1000;
     ctx.beginPath();
-    ctx.arc(size / 2, size / 2, med * 0.28, 0, Math.PI * 2);
-    ctx.fillStyle = GOLD;
+    ctx.moveTo(sx * size, sy * size);
+    ctx.lineTo(sx * size + size * 0.16, sy * size + size * (0.04 + (i % 2) * 0.08));
+    ctx.lineTo(sx * size + size * 0.22, sy * size + size * 0.18);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  if (h % 5 === 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.shadowColor = zone === 'abyss' ? TURQUOISE : MOLTEN;
+    ctx.shadowBlur = size * 0.04;
+    starPath(ctx, size * 0.72, size * 0.28, 4, size * 0.035, size * 0.014);
+    ctx.fillStyle = zone === 'abyss' ? TURQUOISE : '#e8c27a';
     ctx.fill();
-  } else if (variant === 2) {
-    drawEightStar(ctx, size / 2, size / 2, med, GOLD, INK, Math.max(2, size * 0.012));
-  } else {
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, med, 0, Math.PI * 2);
-    fillStroke(ctx, zone === 'abyss' ? '#0e2c30' : '#a34b2c', INK, Math.max(2, size * 0.014));
-    drawEightStar(ctx, size / 2, size / 2, med * 0.62, TURQUOISE, INK, 1.5);
+    ctx.restore();
   }
-
-  ctx.strokeStyle = zone === 'abyss' ? 'rgba(46,196,182,0.35)' : 'rgba(26,16,12,0.35)';
-  ctx.lineWidth = Math.max(3, size * 0.02);
-  ctx.strokeRect(size * 0.04, size * 0.04, size * 0.92, size * 0.92);
 }
 
 function drawHeaddress(

@@ -331,14 +331,14 @@ export class Canvas2DRenderer implements RendererAPI {
     ctx.fillStyle = wallHex;
     ctx.fillRect(-EDGE_SIZE, -EDGE_SIZE, ARENA_W + EDGE_SIZE * 2, ARENA_H + EDGE_SIZE * 2);
 
-    const tileStep = 128;
+    const tileStep = 512;
     const tileCols = Math.ceil(ARENA_W / tileStep);
     const tileRows = Math.ceil(ARENA_H / tileStep);
     const baseTileId =
       state.zoneId === 1 ? 'tile_abyss_0' : state.zoneId === 2 ? 'tile_jungle_1' : 'tile_crash_1';
     for (let ty = 0; ty < tileRows; ty++) {
       for (let tx = 0; tx < tileCols; tx++) {
-        this.drawSprite(baseTileId, 'tile_crash_1', tx * tileStep + 64, ty * tileStep + 64, 129, 129);
+        this.drawSprite(baseTileId, 'tile_crash_1', tx * tileStep + tileStep / 2, ty * tileStep + tileStep / 2, tileStep + 2, tileStep + 2);
       }
     }
 

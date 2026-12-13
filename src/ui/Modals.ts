@@ -40,6 +40,7 @@ export interface ModalContext {
   assetRegistry: AssetRegistry;
   inputMode: InputMode;
   customPackStatus: CustomPackStatus;
+  customPackMessage?: { text: string; isError: boolean } | null;
   callbacks: UIManagerCallbacks;
   codexTab: CodexTab;
   confirmResetSave: boolean;
@@ -217,7 +218,7 @@ export function renderPauseModal(container: HTMLElement, ctx: ModalContext): voi
 }
 
 export function renderOptionsScreen(container: HTMLElement, ctx: ModalContext): void {
-  const { state, saveData, assetRegistry, inputMode, customPackStatus, callbacks, confirmResetSave, onSetConfirmResetSave } = ctx;
+  const { state, saveData, assetRegistry, inputMode, customPackStatus, customPackMessage, callbacks, confirmResetSave, onSetConfirmResetSave } = ctx;
   const r = saveData.renderSettings;
   const a = saveData.audioSettings;
   const t = saveData.touchSettings;
@@ -300,12 +301,31 @@ export function renderOptionsScreen(container: HTMLElement, ctx: ModalContext): 
             <input type="checkbox" data-focusable="true" data-touch-lh ${t.leftHanded ? 'checked' : ''} style="width:24px;height:24px" />
           </label>
           <div class="kt-options-row">
-            <span>Asset Mode (${assetRegistry.getMode()})</span>
-            <div style="display:flex;gap:6px">
-              <button type="button" class="kt-btn kt-btn-sm ${assetRegistry.getMode() === 'BUILTIN' ? 'kt-btn-cyan' : ''}" data-focusable="true" data-asset="BUILTIN">BUILT-IN</button>
-              <button type="button" class="kt-btn kt-btn-sm ${assetRegistry.getMode() === 'CUSTOM_PACK' ? 'kt-btn-primary' : ''}" data-focusable="true" data-asset="CUSTOM_PACK" ${customPackStatus.available ? '' : 'disabled'}>CUSTOM</button>
-            </div>
+            <span>Art pack</span>
+            <span class="kt-asset-pill">${escapeHtml(
+              customPackStatus.available
+                ? `${assetRegistry.getMode() === 'CUSTOM_PACK' ? 'CUSTOM' : 'READY'}: ${customPackStatus.label}`
+                : 'Built-in temple art'
+            )}</span>
           </div>
+          <div class="kt-options-row" style="flex-wrap:wrap">
+            <button type="button" class="kt-btn kt-btn-sm ${assetRegistry.getMode() === 'BUILTIN' ? 'kt-btn-cyan' : ''}" data-focusable="true" data-asset="BUILTIN">BUILT-IN</button>
+            <button type="button" class="kt-btn kt-btn-sm ${assetRegistry.getMode() === 'CUSTOM_PACK' ? 'kt-btn-primary' : ''}" data-focusable="true" data-asset="CUSTOM_PACK" ${customPackStatus.available ? '' : 'disabled'}>CUSTOM</button>
+            <button type="button" class="kt-btn kt-btn-sm" data-focusable="true" data-action="pick-pck">LOAD .PCK</button>
+            <button type="button" class="kt-btn kt-btn-sm" data-focusable="true" data-action="pick-dir">LOAD FOLDER</button>
+            ${
+              customPackStatus.available && customPackStatus.source !== 'dev-middleware'
+                ? `<button type="button" class="kt-btn kt-btn-sm kt-btn-danger" data-focusable="true" data-action="clear-pack">CLEAR</button>`
+                : ''
+            }
+          </div>
+          ${
+            customPackMessage
+              ? `<div class="kt-asset-msg ${customPackMessage.isError ? 'kt-asset-msg-err' : ''}">${escapeHtml(customPackMessage.text)}</div>`
+              : ''
+          }
+          <input type="file" id="kt-pck-input" accept=".pck" style="display:none" />
+          <input type="file" id="kt-dir-input" webkitdirectory directory multiple style="display:none" />
           <div class="kt-options-row">
             <span>Save Profile</span>
             ${
@@ -373,8 +393,27 @@ export function renderOptionsScreen(container: HTMLElement, ctx: ModalContext): 
   container.querySelectorAll<HTMLButtonElement>('[data-asset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const m = btn.dataset.asset as 'BUILTIN' | 'CUSTOM_PACK';
+      callbacks.onPlayUiClick('confirm');
       void callbacks.onSelectAssetMode(m);
     });
+  });
+
+  const pckInput = container.querySelector<HTMLInputElement>('#kt-pck-input');
+  const dirInput = container.querySelector<HTMLInputElement>('#kt-dir-input');
+  container.querySelector('[data-action="pick-pck"]')?.addEventListener('click', () => pckInput?.click());
+  container.querySelector('[data-action="pick-dir"]')?.addEventListener('click', () => dirInput?.click());
+  container.querySelector('[data-action="clear-pack"]')?.addEventListener('click', () => {
+    callbacks.onPlayUiClick('cancel');
+    void callbacks.onClearCustomPack();
+  });
+  pckInput?.addEventListener('change', () => {
+    const file = pckInput.files?.[0];
+    if (file) void callbacks.onUploadPckFile(file);
+  });
+  dirInput?.addEventListener('change', () => {
+    if (dirInput.files && dirInput.files.length > 0) {
+      void callbacks.onUploadPackDirectory(dirInput.files);
+    }
   });
 
   container.querySelector('[data-action="reset-ask"]')?.addEventListener('click', () => onSetConfirmResetSave(true));
