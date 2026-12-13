@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#140e0c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Impulse Tato" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta
+      name="description"
+      content="Impulse Tato is a desert-temple arena roguelite. Dash through sacred geometry, forge a loadout, and outlast the sun."
+    />
+    <meta property="og:title" content="Impulse Tato" />
+    <meta
+      property="og:description"
+      content="A high-resolution desert-temple arena roguelite. Terracotta, turquoise, obsidian, and molten suns."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Outfit:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140e0c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23e8c27a' stroke-width='2'/%3E%3Cpolygon points='32,14 36,26 48,26 38,34 42,46 32,38 22,46 26,34 16,26 28,26' fill='%23ff7a2f' stroke='%231a100c' stroke-width='1'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%232ec4b6'/%3E%3C/svg%3E"
+    />
+    <title>Impulse Tato</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #100c0a;
+        color: #f6ead7;
+        font-family: Outfit, "Avenir Next", "Segoe UI", sans-serif;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #100c0a;
+      }
+      #game-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      #atmosphere {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 8;
+        background:
+          radial-gradient(ellipse at center, transparent 42%, rgba(8, 5, 4, 0.62) 100%);
+      }
+      #atmosphere::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 140vmax;
+        height: 140vmax;
+        transform: translate(-50%, -50%);
+        background:
+          repeating-conic-gradient(from 0deg, rgba(46, 196, 182, 0.045) 0 4deg, transparent 4deg 14deg);
+        animation: veil-spin 140s linear infinite;
+        mask-image: radial-gradient(circle, transparent 0 18%, #000 42%, transparent 68%);
+      }
+      @keyframes veil-spin {
+        to { transform: translate(-50%, -50%) rotate(360deg); }
+      }
+      #touch-root {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 20;
+      }
+      #ui-root {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 30;
+      }
+      #dev-root {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="atmosphere" aria-hidden="true"></div>
+      <div id="touch-root"></div>
+      <div id="ui-root"></div>
+      <div id="dev-root"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

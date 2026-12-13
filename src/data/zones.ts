@@ -1,0 +1,40 @@
+import type { ZoneDef } from '../contracts/index.ts';
+
+export const ZONES: readonly ZoneDef[] = [
+  {
+    id: 0,
+    key: 'crash_zone',
+    name: 'Crash Zone',
+    subtitle: 'Sandstone court of eight-point stars and molten sun disks',
+    floorPrimary: '#c4a074',
+    floorSecondary: '#8d6244',
+    borderColor: '#1a100c',
+    accentColor: '#ff7a2f',
+    propSpritePrefix: 'tile_crash',
+    ambientHazard: 'none',
+  },
+  {
+    id: 1,
+    key: 'abyssal_trench',
+    name: 'Abyssal Trench',
+    subtitle: 'Obsidian well where turquoise runes burn under black water',
+    floorPrimary: '#1b2428',
+    floorSecondary: '#101618',
+    borderColor: '#0c1214',
+    accentColor: '#2ec4b6',
+    propSpritePrefix: 'tile_abyss',
+    ambientHazard: 'abyss_currents',
+  },
+  {
+    id: 2,
+    key: 'primal_jungle',
+    name: 'Primal Jungle',
+    subtitle: 'Sunken temple floor, gold inlays half-swallowed by vine',
+    floorPrimary: '#3e4a32',
+    floorSecondary: '#2a3324',
+    borderColor: '#141910',
+    accentColor: '#e8c27a',
+    propSpritePrefix: 'tile_jungle',
+    ambientHazard: 'jungle_spores',
+  },
+];
