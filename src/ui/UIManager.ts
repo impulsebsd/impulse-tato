@@ -417,6 +417,7 @@ export class UIManager {
       assetRegistry: this.assetRegistry,
       inputMode,
       customPackStatus,
+      customPackMessage: this.customPackMessage,
       callbacks: this.callbacks,
       codexTab: this.codexTab,
       confirmResetSave: this.confirmResetSave,

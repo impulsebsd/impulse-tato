@@ -277,6 +277,7 @@ export class WebGL2Renderer implements RendererAPI {
   private atlasHeight = 2048;
   private cssWidth = 1280;
   private cssHeight = 720;
+  private visualScale = 1;
   private dpr = 1;
 
   private quadCount = 0;
@@ -848,6 +849,7 @@ export class WebGL2Renderer implements RendererAPI {
     const zoom = computeViewportZoom(this.cssWidth, this.cssHeight, state.camera.zoom);
     const halfWorldW = this.cssWidth / (2 * zoom);
     const halfWorldH = this.cssHeight / (2 * zoom);
+    this.visualScale = this.cssWidth < 900 || this.cssHeight < 540 ? 1.5 : 1;
 
     // ------------------------------------------------------------------
     // LAYER 1: Arena Perimeter Walls + Floor Tiles (3 distinct Zone palettes)
@@ -863,8 +865,8 @@ export class WebGL2Renderer implements RendererAPI {
     this.pushQuad(whiteReg, -wallT / 2 + EDGE_MAP_DIST / 2, ARENA_H / 2, wallT + EDGE_MAP_DIST, ARENA_H, 0, wallRgb[0], wallRgb[1], wallRgb[2], 1);
     this.pushQuad(whiteReg, ARENA_W + wallT / 2 - EDGE_MAP_DIST / 2, ARENA_H / 2, wallT + EDGE_MAP_DIST, ARENA_H, 0, wallRgb[0], wallRgb[1], wallRgb[2], 1);
 
-    // Playable floor tile grid — inset half-texel UV clamping eliminates sub-pixel seams on smooth pan
-    const tileStep = 128;
+    // Large, quiet floor tiles so the star court reads as architecture, not a grid.
+    const tileStep = 512;
     const tileCols = Math.ceil(ARENA_W / tileStep);
     const tileRows = Math.ceil(ARENA_H / tileStep);
     const baseTileId =
@@ -886,34 +888,18 @@ export class WebGL2Renderer implements RendererAPI {
     for (let ty = 0; ty < tileRows; ty++) {
       for (let tx = 0; tx < tileCols; tx++) {
         const hash = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
-        const shade = 0.9 + ((hash % 6) / 6) * 0.16;
-        this.pushQuad(
-          clampedTileReg,
-          tx * tileStep + tileStep / 2,
-          ty * tileStep + tileStep / 2,
-          tileStep + 1.5,
-          tileStep + 1.5,
-          0,
-          shade,
-          shade,
-          shade,
-          1
-        );
-        if (hash % 13 === 0) {
-          const pulse = 0.35 + 0.25 * Math.sin(this.animClock * 2.2 + tx * 0.7 + ty);
-          const accent = state.zoneId === 1 ? [0.35, 0.9, 1] : state.zoneId === 2 ? [0.55, 0.95, 0.4] : [1, 0.72, 0.35];
-          this.pushQuad(
-            this.getRegion('vfx_circle'),
-            tx * tileStep + tileStep / 2,
-            ty * tileStep + tileStep / 2,
-            16,
-            16,
-            0,
-            accent[0],
-            accent[1],
-            accent[2],
-            pulse
-          );
+        const cx = tx * tileStep + tileStep / 2;
+        const cy = ty * tileStep + tileStep / 2;
+        const ndx = (cx - ARENA_W / 2) / (ARENA_W * 0.5);
+        const ndy = (cy - ARENA_H / 2) / (ARENA_H * 0.5);
+        const edge = Math.min(1, Math.hypot(ndx, ndy));
+        const wear = 0.62 + ((hash % 5) / 5) * 0.1;
+        const shade = wear * (1 - edge * 0.42);
+        this.pushQuad(clampedTileReg, cx, cy, tileStep + 2, tileStep + 2, 0, shade, shade * 0.96, shade * 0.9, 1);
+        if (hash % 17 === 3) {
+          const pulse = 0.22 + 0.16 * Math.sin(this.animClock * 1.6 + tx + ty);
+          const accent = state.zoneId === 1 ? [0.25, 0.85, 0.8] : [0.95, 0.62, 0.28];
+          this.pushQuad(this.getRegion('vfx_spark'), cx, cy, 36, 36, this.animClock * 0.25, accent[0], accent[1], accent[2], pulse);
         }
       }
     }
@@ -962,17 +948,43 @@ export class WebGL2Renderer implements RendererAPI {
       const e = state.enemies[i];
       const ex = lerp(e.prevX, e.x, alpha);
       const ey = lerp(e.prevY, e.y, alpha);
-      this.pushQuad(shadowReg, ex, ey + e.radius * 0.68, e.radius * 2.1, e.radius * 1.15, 0, 1, 1, 1, 0.7);
+      const s = this.visualScale;
+      this.pushQuad(shadowReg, ex, ey + e.radius * 0.68 * s, e.radius * 2.4 * s, e.radius * 1.25 * s, 0, 1, 1, 1, 0.72);
     }
     const playerX = lerp(state.player.prevX, state.player.x, alpha);
     const playerY = lerp(state.player.prevY, state.player.y, alpha);
-    this.pushQuad(shadowReg, playerX, playerY + 6, 52, 28, 0, 1, 1, 1, 0.75);
+    this.pushQuad(shadowReg, playerX, playerY + 8 * this.visualScale, 64 * this.visualScale, 30 * this.visualScale, 0, 1, 1, 1, 0.78);
 
     // ------------------------------------------------------------------
     // LAYER 4: Spawn Telegraphs (Accelerating Pulsing Crimson X)
     // ------------------------------------------------------------------
     const spawnXReg = this.getRegion('vfx_spawn_x', 'spawn_telegraph');
     const ringReg = this.getRegion('vfx_ring');
+    const circleRegEarly = this.getRegion('vfx_circle');
+
+    const mandalaX = ARENA_W / 2;
+    const mandalaY = ARENA_H / 2;
+    const spin = this.animClock * 0.12;
+    this.pushQuad(ringReg, mandalaX, mandalaY, 640, 640, spin, 0.72, 0.48, 0.28, 0.16);
+    this.pushQuad(ringReg, mandalaX, mandalaY, 420, 420, -spin * 1.4, 0.18, 0.72, 0.68, 0.2);
+    this.pushQuad(spawnXReg, mandalaX, mandalaY, 280, 280, spin * 0.5, 0.9, 0.7, 0.4, 0.14);
+    this.pushQuad(circleRegEarly, mandalaX, mandalaY, 90, 90, 0, 1, 0.62, 0.28, 0.22);
+
+    const braziers: Array<[number, number]> = [
+      [minX + 90, minY + 90],
+      [maxX - 90, minY + 90],
+      [minX + 90, maxY - 90],
+      [maxX - 90, maxY - 90],
+    ];
+    for (let b = 0; b < braziers.length; b++) {
+      const [bx, by] = braziers[b];
+      const flicker = 0.85 + 0.15 * Math.sin(this.animClock * 3.2 + b);
+      this.pushQuad(circleRegEarly, bx, by, 220 * flicker, 220 * flicker, 0, 1, 0.45, 0.16, 0.16);
+      this.pushQuad(circleRegEarly, bx, by, 70, 70, 0, 1, 0.72, 0.32, 0.45);
+    }
+
+    const haze = 0.035 + 0.015 * Math.sin(this.animClock * 0.7);
+    this.pushQuad(circleRegEarly, camX + Math.sin(this.animClock * 0.35) * 80, camY, halfWorldW * 2.2, halfWorldH * 0.55, 0, 1, 0.82, 0.55, haze);
     for (let i = 0; i < state.telegraphs.length; i++) {
       const tg = state.telegraphs[i];
       const prog = 1 - tg.ticksLeft / Math.max(1, tg.totalTicks);
@@ -1068,16 +1080,18 @@ export class WebGL2Renderer implements RendererAPI {
       }
     }
 
-    const halo = 104 + Math.sin(this.animClock * 3.1) * 6;
-    const haloBoost = p.dashTicks > 0 ? 0.55 : 0.28;
-    this.pushQuad(ringReg, playerX, playerY - 16, halo, halo, 0, 1, 0.78, 0.38, haloBoost);
+    const vs = this.visualScale;
+    const halo = (118 + Math.sin(this.animClock * 3.1) * 8) * vs;
+    const haloBoost = p.dashTicks > 0 ? 0.62 : 0.4;
+    this.pushQuad(ringReg, playerX, playerY - 16, halo, halo, 0, 0.25, 0.9, 0.82, haloBoost);
+    this.pushQuad(this.getRegion('vfx_circle'), playerX, playerY - 10, 78 * vs, 78 * vs, 0, 0.2, 0.85, 0.78, 0.22);
 
     this.pushQuad(
       playerReg,
       playerX,
-      playerY - 22 + hopY,
-      62 * squashX,
-      62 * squashY,
+      playerY - 22 * vs + hopY,
+      62 * vs * squashX,
+      62 * vs * squashY,
       0,
       1,
       1,
@@ -1122,7 +1136,7 @@ export class WebGL2Renderer implements RendererAPI {
     const circleReg = this.getRegion('vfx_circle');
     const sparkReg = this.getRegion('vfx_spark');
     const phone = this.cssWidth < 760 || this.cssHeight < 500;
-    const moteBudget = phone ? 10 : state.zoneId === 0 ? 18 : MAX_AMBIENT_MOTES;
+    const moteBudget = phone ? 22 : 36;
     const moteCount = moteBudget;
     for (let i = 0; i < moteCount; i++) {
       const m = this.ambientMotes[i];
@@ -1154,9 +1168,8 @@ export class WebGL2Renderer implements RendererAPI {
           m.alpha * pulse
         );
       } else {
-        // Crash Zone: crisp sparse dusty warmth
-        const sz = m.size * 0.55;
-        this.pushQuad(circleReg, m.x, m.y, sz, sz, 0, 0.94, 0.76, 0.56, m.alpha * 0.48 * pulse);
+        const sz = m.size * 0.85;
+        this.pushQuad(circleReg, m.x, m.y, sz, sz, 0, 0.9, 0.72, 0.48, m.alpha * 0.7 * pulse);
       }
     }
 
@@ -1301,7 +1314,10 @@ export class WebGL2Renderer implements RendererAPI {
     const ex = lerp(e.prevX, e.x, alpha);
     const ey = lerp(e.prevY, e.y, alpha);
     const wobble = Math.sin(this.animClock * 8 + e.uid * 1.3) * 0.06;
-    const sz = Math.max(36, e.radius * 2.55);
+    const sz = Math.max(36, e.radius * 2.55) * this.visualScale;
+    const glow = 0.28 + 0.08 * Math.sin(this.animClock * 4 + e.uid);
+    this.pushQuad(ringReg, ex, ey, sz * 1.35, sz * 1.35, 0, 1, 0.42, 0.12, glow);
+    this.pushQuad(this.getRegion('vfx_circle'), ex, ey, sz * 0.9, sz * 0.9, 0, 1, 0.35, 0.08, 0.2);
 
     if (e.kind === 'boss') {
       const pulse = 1 + Math.sin(this.animClock * 5) * 0.08;

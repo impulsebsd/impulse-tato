@@ -990,9 +990,9 @@ const STYLES_CSS = `
   margin-left: -62px;
   margin-top: -62px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 3px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+  background: rgba(255, 236, 210, 0.28);
+  border: 3px solid rgba(232, 194, 122, 0.92);
+  box-shadow: 0 0 22px rgba(255, 160, 70, 0.35), inset 0 0 0 1px rgba(46, 196, 182, 0.35);
   pointer-events: none;
 }
 .kt-touch-move-base {
@@ -1307,10 +1307,11 @@ const STYLES_CSS = `
   border: 1px solid rgba(232, 194, 122, 0.8);
   box-shadow: 0 0 32px rgba(255, 122, 47, 0.35), inset 0 0 0 6px rgba(46, 196, 182, 0.25);
 }
-.kt-logo-mark img {
-  width: 84px;
-  height: 84px;
-  object-fit: contain;
+.kt-logo-mark img,
+.kt-idol {
+  width: 100%;
+  height: 100%;
+  display: block;
   filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
 }
 .kt-career {

@@ -361,8 +361,8 @@ export class TouchOverlay {
       this.aimZoneEl.style.pointerEvents = interactive ? 'auto' : 'none';
       this.aimZoneEl.style.opacity = fade;
     }
-    if (this.moveBaseEl) this.moveBaseEl.style.opacity = fade;
-    if (this.aimBaseEl) this.aimBaseEl.style.opacity = fade;
+    if (this.moveBaseEl) this.moveBaseEl.style.opacity = '0.92';
+    if (this.aimBaseEl) this.aimBaseEl.style.opacity = '0.92';
     if (this.pillsEl) {
       this.pillsEl.style.pointerEvents = interactive ? 'auto' : 'none';
       this.pillsEl.style.visibility = interactive ? 'visible' : 'hidden';

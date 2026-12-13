@@ -217,18 +217,46 @@ function restoreRosterScroll(
   );
 }
 
+const TITLE_IDOL_SVG = `
+<svg class="kt-idol" viewBox="0 0 200 200" role="img" aria-label="Impulse Tato">
+  <defs>
+    <radialGradient id="idolStone" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#f3d7b0"/>
+      <stop offset="55%" stop-color="#c48858"/>
+      <stop offset="100%" stop-color="#6a4030"/>
+    </radialGradient>
+    <radialGradient id="idolHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd7a1" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#ff7a2f" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff7a2f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="96" r="78" fill="url(#idolHalo)"/>
+  <g stroke="#e8c27a" fill="none" stroke-width="1.6">
+    <circle cx="100" cy="96" r="70"/>
+    <circle cx="100" cy="96" r="60"/>
+    <path d="M100 22 L106 78 L100 70 L94 78 Z M100 170 L94 114 L100 122 L106 114 Z M26 96 L78 90 L70 96 L78 102 Z M174 96 L122 102 L130 96 L122 90 Z"/>
+  </g>
+  <ellipse cx="100" cy="168" rx="36" ry="8" fill="rgba(16,8,6,0.45)"/>
+  <ellipse cx="100" cy="112" rx="40" ry="48" fill="url(#idolStone)" stroke="#1a100c" stroke-width="3"/>
+  <ellipse cx="100" cy="112" rx="28" ry="34" fill="none" stroke="#e8c27a" stroke-width="1.5" opacity="0.8"/>
+  <path d="M100 92 L112 112 L100 106 L88 112 Z" fill="#2ec4b6" stroke="#1a100c" stroke-width="1.2"/>
+  <g fill="#102220" stroke="#e8c27a" stroke-width="1.4">
+    <polygon points="78,100 86,96 90,104 82,108"/>
+    <polygon points="122,100 114,96 110,104 118,108"/>
+  </g>
+  <circle cx="84" cy="102" r="2.2" fill="#7eefe4"/>
+  <circle cx="116" cy="102" r="2.2" fill="#7eefe4"/>
+  <path d="M88 124 Q100 132 112 124" fill="none" stroke="#6b3a28" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M62 78 L78 96 L70 70 Z M138 78 L122 96 L130 70 Z" fill="#3a2418" stroke="#e8c27a" stroke-width="1.2"/>
+  <circle cx="100" cy="58" r="10" fill="#ff7a2f" stroke="#e8c27a" stroke-width="1.5"/>
+  <circle cx="100" cy="58" r="4" fill="#fff1d4"/>
+</svg>`;
+
 export function renderTitleScreen(container: HTMLElement, ctx: SelectFlowContext): void {
   ensureSelectPolishStyles();
-  const { saveData, assetRegistry, inputMode, customPackStatus, customPackMessage, callbacks } = ctx;
-  const activeMode = assetRegistry.getMode();
+  const { saveData, inputMode, callbacks } = ctx;
   const hasSavedRun = Boolean(saveData.activeRun);
-  const spudIcon = assetRegistry.getIconDataUrl('char_well_rounded');
-
-  const isCustomActive = activeMode === 'CUSTOM_PACK' && customPackStatus.available;
-  const statusText = customPackStatus.available
-    ? `${isCustomActive ? 'ACTIVE' : 'READY'}: ${customPackStatus.label} (${customPackStatus.textureCount} tex · ${customPackStatus.audioCount} audio)`
-    : 'BUILT-IN PROCEDURAL ART ACTIVE';
-  const toast = resolveActivePackToast(customPackMessage, isCustomActive);
 
   const bestWave = saveData.bestWave > 0 ? String(saveData.bestWave) : '—';
   const guideClass = saveData.tutorialSeen ? 'kt-btn' : 'kt-btn kt-btn-cyan';
@@ -238,9 +266,7 @@ export function renderTitleScreen(container: HTMLElement, ctx: SelectFlowContext
       <div class="kt-title-aurora" aria-hidden="true"></div>
       <div class="kt-title-layout">
         <div class="kt-logo-box">
-          <div class="kt-logo-mark">
-            ${spudIcon ? `<img src="${spudIcon}" alt="" />` : ''}
-          </div>
+          <div class="kt-logo-mark">${TITLE_IDOL_SVG}</div>
           <div class="kt-logo-kicker">ARENA ROGUELITE</div>
           <h1 class="kt-logo-title"><span>Impulse</span> Tato</h1>
           <p class="kt-logo-sub">Dash the temple floor. Forge a loadout. Outlast the sun.</p>
@@ -269,34 +295,6 @@ export function renderTitleScreen(container: HTMLElement, ctx: SelectFlowContext
           </div>
         </div>
       </div>
-
-      <div class="kt-panel kt-asset-bar">
-        <span class="kt-asset-pill">${escapeHtml(statusText)}</span>
-        <button type="button" class="kt-btn kt-btn-sm ${!isCustomActive ? 'kt-btn-cyan' : ''}" data-focusable="true" data-action="mode-builtin">
-          USE BUILT-IN ART
-        </button>
-        <button type="button" class="kt-btn kt-btn-sm ${isCustomActive ? 'kt-btn-primary' : ''}" data-focusable="true" data-action="mode-custom" ${customPackStatus.available ? '' : 'disabled'}>
-          USE CUSTOM PACK
-        </button>
-        <button type="button" class="kt-btn kt-btn-sm" data-focusable="true" data-action="pick-pck">
-          LOAD .PCK PACK
-        </button>
-        <button type="button" class="kt-btn kt-btn-sm" data-focusable="true" data-action="pick-dir">
-          LOAD PACK FOLDER
-        </button>
-        ${
-          customPackStatus.available && customPackStatus.source !== 'dev-middleware'
-            ? `<button type="button" class="kt-btn kt-btn-sm kt-btn-danger" data-focusable="true" data-action="clear-pack">CLEAR</button>`
-            : ''
-        }
-        <input type="file" id="kt-pck-input" accept=".pck" style="display:none" />
-        <input type="file" id="kt-dir-input" webkitdirectory directory multiple style="display:none" />
-        ${
-          toast
-            ? `<div class="kt-asset-msg ${toast.isError ? 'kt-asset-msg-err' : ''}" data-pack-toast="true">${escapeHtml(toast.text)}</div>`
-            : ''
-        }
-      </div>
     </div>
   `;
 
@@ -322,47 +320,6 @@ export function renderTitleScreen(container: HTMLElement, ctx: SelectFlowContext
     callbacks.onCommand({ type: 'set_screen', screen: 'options' });
   });
 
-  const syncInlineToast = (nextText: string): void => {
-    const toastEl = container.querySelector<HTMLElement>('[data-pack-toast="true"]');
-    if (toastEl) {
-      toastEl.textContent = nextText;
-      toastEl.classList.remove('kt-asset-msg-err');
-    }
-  };
-
-  container.querySelector('[data-action="mode-builtin"]')?.addEventListener('click', () => {
-    callbacks.onPlayUiClick('confirm');
-    syncInlineToast('Built-in Impulse art active.');
-    void callbacks.onSelectAssetMode('BUILTIN');
-  });
-  container.querySelector('[data-action="mode-custom"]')?.addEventListener('click', () => {
-    callbacks.onPlayUiClick('confirm');
-    if (customPackStatus.available) {
-      syncInlineToast('Custom Pack active!');
-    }
-    void callbacks.onSelectAssetMode('CUSTOM_PACK');
-  });
-
-  const pckInput = container.querySelector<HTMLInputElement>('#kt-pck-input');
-  const dirInput = container.querySelector<HTMLInputElement>('#kt-dir-input');
-
-  container.querySelector('[data-action="pick-pck"]')?.addEventListener('click', () => pckInput?.click());
-  container.querySelector('[data-action="pick-dir"]')?.addEventListener('click', () => dirInput?.click());
-  container.querySelector('[data-action="clear-pack"]')?.addEventListener('click', () => {
-    callbacks.onPlayUiClick('cancel');
-    syncInlineToast('Cleared Custom Pack cache. Built-In Art active.');
-    void callbacks.onClearCustomPack();
-  });
-
-  pckInput?.addEventListener('change', () => {
-    const file = pckInput.files?.[0];
-    if (file) void callbacks.onUploadPckFile(file);
-  });
-  dirInput?.addEventListener('change', () => {
-    if (dirInput.files && dirInput.files.length > 0) {
-      void callbacks.onUploadPackDirectory(dirInput.files);
-    }
-  });
 }
 
 export function renderGuideScreen(container: HTMLElement, ctx: SelectFlowContext): void {
