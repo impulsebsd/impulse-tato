@@ -81,22 +81,6 @@
         background:
           radial-gradient(ellipse at center, transparent 36%, rgba(8, 5, 4, 0.72) 100%);
       }
-      #atmosphere::before {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 140vmax;
-        height: 140vmax;
-        transform: translate(-50%, -50%);
-        background:
-          repeating-conic-gradient(from 0deg, rgba(46, 196, 182, 0.045) 0 4deg, transparent 4deg 14deg);
-        animation: veil-spin 140s linear infinite;
-        mask-image: radial-gradient(circle, transparent 0 18%, #000 42%, transparent 68%);
-      }
-      @keyframes veil-spin {
-        to { transform: translate(-50%, -50%) rotate(360deg); }
-      }
       #touch-root {
         position: absolute;
         inset: 0;

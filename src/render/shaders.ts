@@ -106,7 +106,6 @@ void main() {
   float dist = distance(vWorld, uLightPos);
   float key = exp(-dist * dist / (540.0 * 540.0));
   float fill = 0.78 + 0.38 * key;
-  float pulse = 0.5 + 0.5 * sin(uTime * 1.7 + vWorld.x * 0.015 + vWorld.y * 0.02);
 
   vec3 graded = col.rgb;
   graded = mix(graded, graded * vec3(1.08, 0.94, 0.82) + vec3(0.04, 0.015, 0.0), 0.4);
@@ -114,10 +113,7 @@ void main() {
   graded += vec3(1.0, 0.48, 0.16) * key * 0.1;
 
   float edge = smoothstep(0.15, 0.7, tex.a) * (1.0 - smoothstep(0.7, 0.98, tex.a));
-  graded += vec3(0.25, 0.85, 0.78) * edge * (0.22 + 0.1 * pulse) * vColor.a;
-
-  float rune = smoothstep(0.72, 1.0, max(graded.r, max(graded.g, graded.b)));
-  graded += vec3(1.0, 0.62, 0.28) * rune * pulse * 0.07;
+  graded += vec3(0.25, 0.85, 0.78) * edge * 0.12 * vColor.a;
 
   if (vHitFlash > 0.01) {
     graded = mix(graded, vec3(1.0, 0.93, 0.72), clamp(vHitFlash, 0.0, 1.0));

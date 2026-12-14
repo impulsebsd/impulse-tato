@@ -1172,10 +1172,7 @@ const STYLES_CSS = `
   font-family: var(--kt-display);
 }
 .kt-screen {
-  background:
-    radial-gradient(900px 480px at 50% 0%, rgba(255, 122, 47, 0.16), transparent 55%),
-    radial-gradient(700px 420px at 100% 100%, rgba(46, 196, 182, 0.12), transparent 50%),
-    linear-gradient(180deg, #24160f 0%, #100c0a 100%);
+  background: linear-gradient(180deg, #24160f 0%, #100c0a 100%);
 }
 .kt-panel,
 .kt-pick-card,
@@ -1248,40 +1245,17 @@ const STYLES_CSS = `
   font-family: var(--kt-font);
 }
 .kt-title-screen {
-  position: relative;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
+.kt-title-screen {
+  background:
+    radial-gradient(520px 280px at 50% 18%, rgba(255, 122, 47, 0.16), transparent 70%),
+    linear-gradient(180deg, #24160f 0%, #100c0a 100%);
+}
 .kt-title-aurora {
-  position: absolute;
-  inset: -12%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 122, 47, 0.2), transparent 36%),
-    repeating-conic-gradient(from 0deg, rgba(46, 196, 182, 0.09) 0 6deg, transparent 6deg 16deg);
-  animation: kt-spin 90s linear infinite;
-  mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 72%);
-}
-.kt-title-aurora::before,
-.kt-title-aurora::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 38%;
-  width: min(520px, 70vw);
-  height: min(520px, 70vw);
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(232, 194, 122, 0.35);
-  border-radius: 50%;
-}
-.kt-title-aurora::after {
-  width: min(280px, 40vw);
-  height: min(280px, 40vw);
-  border-color: rgba(46, 196, 182, 0.45);
-  animation: kt-spin 48s linear infinite reverse;
-  background:
-    linear-gradient(transparent 46%, rgba(232, 194, 122, 0.7) 50%, transparent 54%),
-    linear-gradient(90deg, transparent 46%, rgba(46, 196, 182, 0.7) 50%, transparent 54%);
-  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  display: none;
 }
 .kt-title-layout,
 .kt-asset-bar {
