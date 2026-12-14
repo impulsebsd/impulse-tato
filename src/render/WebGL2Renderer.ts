@@ -896,11 +896,6 @@ export class WebGL2Renderer implements RendererAPI {
         const wear = 0.62 + ((hash % 5) / 5) * 0.1;
         const shade = wear * (1 - edge * 0.42);
         this.pushQuad(clampedTileReg, cx, cy, tileStep + 2, tileStep + 2, 0, shade, shade * 0.96, shade * 0.9, 1);
-        if (hash % 17 === 3) {
-          const pulse = 0.22 + 0.16 * Math.sin(this.animClock * 1.6 + tx + ty);
-          const accent = state.zoneId === 1 ? [0.25, 0.85, 0.8] : [0.95, 0.62, 0.28];
-          this.pushQuad(this.getRegion('vfx_spark'), cx, cy, 36, 36, this.animClock * 0.25, accent[0], accent[1], accent[2], pulse);
-        }
       }
     }
 
@@ -964,11 +959,7 @@ export class WebGL2Renderer implements RendererAPI {
 
     const mandalaX = ARENA_W / 2;
     const mandalaY = ARENA_H / 2;
-    const spin = this.animClock * 0.12;
-    this.pushQuad(ringReg, mandalaX, mandalaY, 640, 640, spin, 0.72, 0.48, 0.28, 0.16);
-    this.pushQuad(ringReg, mandalaX, mandalaY, 420, 420, -spin * 1.4, 0.18, 0.72, 0.68, 0.2);
-    this.pushQuad(spawnXReg, mandalaX, mandalaY, 280, 280, spin * 0.5, 0.9, 0.7, 0.4, 0.14);
-    this.pushQuad(circleRegEarly, mandalaX, mandalaY, 90, 90, 0, 1, 0.62, 0.28, 0.22);
+    this.pushQuad(ringReg, mandalaX, mandalaY, 360, 360, 0, 0.85, 0.55, 0.28, 0.07);
 
     const braziers: Array<[number, number]> = [
       [minX + 90, minY + 90],

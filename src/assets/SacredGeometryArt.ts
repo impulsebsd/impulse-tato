@@ -213,14 +213,6 @@ function drawTile(ctx: CanvasRenderingContext2D, id: string, size: number): void
   ctx.restore();
 
   ctx.save();
-  ctx.globalAlpha = 0.22;
-  ctx.strokeStyle = zone === 'abyss' ? '#2ec4b6' : '#c4a074';
-  ctx.lineWidth = Math.max(1.25, size * 0.006);
-  hexagramPath(ctx, size * 0.5, size * 0.5, size * 0.28);
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.save();
   ctx.strokeStyle = 'rgba(20,12,8,0.55)';
   ctx.lineWidth = Math.max(1.2, size * 0.007);
   ctx.lineCap = 'round';
@@ -235,17 +227,6 @@ function drawTile(ctx: CanvasRenderingContext2D, id: string, size: number): void
     ctx.stroke();
   }
   ctx.restore();
-
-  if (h % 5 === 0) {
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.shadowColor = zone === 'abyss' ? TURQUOISE : MOLTEN;
-    ctx.shadowBlur = size * 0.04;
-    starPath(ctx, size * 0.72, size * 0.28, 4, size * 0.035, size * 0.014);
-    ctx.fillStyle = zone === 'abyss' ? TURQUOISE : '#e8c27a';
-    ctx.fill();
-    ctx.restore();
-  }
 }
 
 function drawHeaddress(
@@ -390,12 +371,10 @@ function drawIdol(
   ctx.lineWidth = Math.max(1.5, s * 0.012);
   ctx.stroke();
 
-  if (h % 2 === 0) {
-    hexagramPath(ctx, cx, bodyY + s * 0.06, s * 0.09);
-    fillStroke(ctx, accent, INK, 1.6);
-  } else {
-    drawEightStar(ctx, cx, bodyY + s * 0.05, s * 0.09, accent, INK, 1.5);
-  }
+  ctx.beginPath();
+  ctx.ellipse(cx, bodyY + s * 0.08, s * 0.07, s * 0.035, 0, 0, Math.PI * 2);
+  ctx.fillStyle = hostile ? 'rgba(255,122,47,0.35)' : 'rgba(46,196,182,0.28)';
+  ctx.fill();
 
   drawHeaddress(ctx, cx, bodyY - bodyR * 0.95, s, h % 8, accent);
 
@@ -584,14 +563,6 @@ function drawEnemy(ctx: CanvasRenderingContext2D, id: string, size: number): voi
     ctx.fill();
     ctx.shadowBlur = 0;
   }
-  if (h % 3 === 0) {
-    ctx.strokeStyle = TURQUOISE;
-    ctx.globalAlpha = 0.85;
-    ctx.lineWidth = 2;
-    hexagramPath(ctx, cx, size * 0.7, size * 0.08);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
 }
 
 function drawProjectile(ctx: CanvasRenderingContext2D, id: string, size: number): void {
@@ -727,9 +698,6 @@ function drawVfx(ctx: CanvasRenderingContext2D, id: string, size: number): void 
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.32, 0, Math.PI * 2);
     ctx.stroke();
-    hexagramPath(ctx, cx, cy, size * 0.18);
-    ctx.lineWidth = Math.max(2, size * 0.03);
-    ctx.stroke();
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.045, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
@@ -746,12 +714,12 @@ function drawVfx(ctx: CanvasRenderingContext2D, id: string, size: number): void 
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = Math.max(4, size * 0.06);
     ctx.lineCap = 'round';
-    hexagramPath(ctx, cx, cy, size * 0.32);
-    ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.08, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
+    ctx.moveTo(size * 0.22, size * 0.22);
+    ctx.lineTo(size * 0.78, size * 0.78);
+    ctx.moveTo(size * 0.78, size * 0.22);
+    ctx.lineTo(size * 0.22, size * 0.78);
+    ctx.stroke();
     return;
   }
   if (id === 'vfx_slash') {
@@ -767,20 +735,24 @@ function drawVfx(ctx: CanvasRenderingContext2D, id: string, size: number): void 
     return;
   }
   if (id === 'vfx_explosion') {
-    drawSunDisk(ctx, cx, cy, size * 0.22, 16, '#ffffff', '#ffffff');
-    hexagramPath(ctx, cx, cy, size * 0.28);
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = Math.max(4, size * 0.05);
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * 0.28, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
     return;
   }
   if (id === 'vfx_splat' || id === 'vfx_scorch' || id === 'vfx_crater') {
-    ctx.fillStyle = '#ffffff';
-    starPath(ctx, cx, cy, id === 'vfx_crater' ? 8 : 6, size * 0.36, size * 0.16);
-    ctx.fill();
-    ctx.globalAlpha = 0.7;
+    const g = ctx.createRadialGradient(cx, cy, size * 0.04, cx, cy, size * 0.4);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(cx, cy, size * (id === 'vfx_splat' ? 0.12 : 0.16), 0, Math.PI * 2);
+    ctx.arc(cx, cy, size * 0.4, 0, Math.PI * 2);
     ctx.fill();
     return;
   }
